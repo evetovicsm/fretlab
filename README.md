@@ -2,13 +2,15 @@
 
 A visual, guided web app for learning and practicing guitar scales, with a synthesized backing band to play over. Works on desktop and phones.
 
-## Run
+## Run locally
+
+There's no build step. Serve the `static/` folder with any static file server, for example:
 
 ```sh
-uv run main.py                 # http://localhost:8000
-uv run main.py --host 0.0.0.0  # reachable from your phone on the same network
-uv run main.py --reload        # dev mode
+npx serve static               # http://localhost:3000
 ```
+
+Opening `index.html` straight from disk mostly works, but the service worker (offline mode) needs it to be served over http(s).
 
 ## Deploy to GitHub Pages
 
@@ -28,7 +30,6 @@ The app is fully static, so GitHub Pages serves the `static/` folder directly. `
 ## Layout
 
 ```
-main.py              FastAPI server (static files + /healthz)
 static/index.html    page
 static/css/style.css styles (mobile-first)
 static/js/theory.js  notes, scales, positions, chords, progressions
