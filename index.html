@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#16120f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Fretlab · Guitar Scale Trainer</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-mode="learn">
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="20" rx="4" fill="#2d1a10"/><g stroke="#d9c7a6" stroke-width="1.2"><line x1="3" y1="11" x2="29" y2="11"/><line x1="3" y1="16" x2="29" y2="16"/><line x1="3" y1="21" x2="29" y2="21"/></g><circle cx="12" cy="16" r="3.4" fill="#f5a524"/><circle cx="21" cy="11" r="2.6" fill="#e9e2d6"/><circle cx="21" cy="21" r="2.6" fill="#e9e2d6"/></svg>
+      <span>Fretlab</span>
+    </div>
+    <nav class="modes" role="tablist" aria-label="Mode">
+      <button role="tab" data-mode="learn" aria-selected="true">Learn</button>
+      <button role="tab" data-mode="practice">Practice</button>
+      <button role="tab" data-mode="quiz">Quiz</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="picker card">
+      <div class="field">
+        <label>Key</label>
+        <div class="chips" id="roots"></div>
+      </div>
+      <div class="field">
+        <label for="scale">Scale</label>
+        <select id="scale"></select>
+      </div>
+    </section>
+
+    <section class="card board-card">
+      <div class="board-head">
+        <div>
+          <h1 id="scaleTitle">A Minor pentatonic</h1>
+          <div class="formula" id="formula"></div>
+        </div>
+        <div class="seg" id="labelMode" aria-label="Labels">
+          <button data-v="note">Notes</button>
+          <button data-v="interval">Intervals</button>
+          <button data-v="none">Dots</button>
+        </div>
+      </div>
+
+      <div class="positions">
+        <span class="mini-label">Position</span>
+        <div class="chips" id="positions"></div>
+      </div>
+
+      <div class="route-status" id="routeStatus" hidden></div>
+      <div class="board-wrap" id="boardWrap"></div>
+      <div class="rotate-hint">↻ Turn your phone sideways to see more of the neck</div>
+
+      <div class="legend">
+        <span><i class="lg root"></i>Root</span>
+        <span><i class="lg third"></i>3rd</span>
+        <span><i class="lg fifth"></i>5th</span>
+        <span><i class="lg other"></i>Other scale notes</span>
+        <span class="lg-ct"><i class="lg ct"></i>Current chord tone</span>
+        <div class="view-opts">
+          <label class="toggle switch"><input type="checkbox" id="highBottom" role="switch"><span class="knob"></span> High e on bottom</label>
+          <label class="toggle switch"><input type="checkbox" id="lefty" role="switch"><span class="knob"></span> Left-handed</label>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEARN -->
+    <section class="card panel" data-panel="learn">
+      <div class="mood" id="mood"></div>
+      <p id="about"></p>
+      <div class="tip"><strong>Tip</strong> <span id="tip"></span></div>
+      <h2>How to practice this</h2>
+      <ol class="steps">
+        <li><b>Tap</b> notes on the fretboard to hear them. Then pick a <b>position</b>: the one marked with an orange dot starts on the root and is a great first shape.</li>
+        <li>Switch to <b>Practice</b>, press <b>Play</b> and follow the glowing note in time with the band.</li>
+        <li>When the shape feels easy, set labels to <b>Dots</b>, then try the next position.</li>
+        <li>Connect the shapes: set the route to <b>Box by box</b>, then <b>Across the neck</b>.</li>
+        <li>Improvise: aim for the <b>ringed chord tones</b> on strong beats.</li>
+        <li>Test yourself in <b>Quiz</b> – find each interval without labels.</li>
+      </ol>
+    </section>
+
+    <!-- PRACTICE -->
+    <section class="card panel" data-panel="practice">
+      <div class="field route-field">
+        <label>Route</label>
+        <div class="seg" id="route">
+          <button data-v="single">One box</button>
+          <button data-v="tour">Box by box</button>
+          <button data-v="diagonal">Across the neck</button>
+        </div>
+        <div class="hint" id="routeHint">
+          <span data-for="single">Stay in the selected position until it's under your fingers.</span>
+          <span data-for="tour">Play the pattern in box 1, then 2, 3… up the neck and back. The next box fades in just before you move.</span>
+          <span data-for="diagonal">One long run from the lowest box to the highest, moving up a box every string or two, then back down.</span>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="field">
+          <label for="progression">Backing track</label>
+          <select id="progression"></select>
+        </div>
+        <div class="field">
+          <label for="style">Groove</label>
+          <select id="style">
+            <option value="rock">Rock (straight 8ths)</option>
+            <option value="shuffle">Blues shuffle</option>
+            <option value="funk">Funk (16ths)</option>
+            <option value="ballad">Ballad</option>
+            <option value="none">Drone (no drums)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="pattern">Exercise pattern</label>
+          <select id="pattern"></select>
+        </div>
+        <div class="field">
+          <label>Guide speed</label>
+          <div class="seg" id="rate">
+            <button data-v="1">♩ Quarter</button>
+            <button data-v="2">♫ Eighths</button>
+            <button data-v="0">Off · jam</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tempo">
+        <label for="tempo">Tempo <output id="tempoOut">90</output> BPM</label>
+        <div class="tempo-row">
+          <button class="icon-btn" data-tempo="-5" aria-label="Slower">−</button>
+          <input type="range" id="tempo" min="40" max="200" step="1" value="90">
+          <button class="icon-btn" data-tempo="5" aria-label="Faster">+</button>
+          <button class="ghost-btn" id="tap">Tap</button>
+        </div>
+      </div>
+
+      <div class="mixer">
+        <div class="mix"><label>Drums</label><input type="range" min="0" max="1" step="0.05" data-mix="drums"></div>
+        <div class="mix"><label>Bass</label><input type="range" min="0" max="1" step="0.05" data-mix="bass"></div>
+        <div class="mix"><label>Chords</label><input type="range" min="0" max="1" step="0.05" data-mix="chords"></div>
+        <div class="mix"><label>Guide notes</label><input type="range" min="0" max="1" step="0.05" data-mix="guide"></div>
+        <div class="mix"><label>Click</label><input type="range" min="0" max="1" step="0.05" data-mix="click"></div>
+      </div>
+      <label class="toggle"><input type="checkbox" id="chordTones" checked> Ring the current chord's tones on the fretboard</label>
+    </section>
+
+    <!-- QUIZ -->
+    <section class="card panel" data-panel="quiz">
+      <div class="quiz-prompt" id="quizPrompt">Find the root</div>
+      <div class="quiz-sub" id="quizSub">Tap the fretboard. Labels are hidden while you quiz.</div>
+      <div class="quiz-stats">
+        <div><b id="qScore">0/0</b><span>correct</span></div>
+        <div><b id="qStreak">0</b><span>streak</span></div>
+        <div><b id="qBest">0</b><span>best</span></div>
+      </div>
+      <div class="quiz-opts">
+        <label class="toggle"><input type="checkbox" id="quizHideDots"> Hard mode: hide the dots too</label>
+        <button class="ghost-btn" id="quizSkip">Skip</button>
+      </div>
+    </section>
+
+    <p class="footnote">Fretlab runs fully in your browser. On iPhone, if you hear nothing, check the volume and silent switch.</p>
+  </main>
+
+  <!-- Transport -->
+  <footer class="transport">
+    <button class="play" id="play" aria-label="Play">
+      <svg class="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>
+      <svg class="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+    </button>
+    <div class="now">
+      <div class="chord-line">
+        <span class="chord-now" id="chordNow">Am</span>
+        <span class="chord-next" id="chordNext">next Dm</span>
+      </div>
+      <div class="timeline" id="timeline"></div>
+    </div>
+    <div class="beats" id="beats"><i></i><i></i><i></i><i></i></div>
+    <div class="bpm"><b id="bpmNow">90</b><span>BPM</span></div>
+  </footer>
+
+  <div class="countin" id="countin"></div>
+
+  <script src="js/theory.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/fretboard.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
