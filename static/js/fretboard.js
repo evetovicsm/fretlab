@@ -25,11 +25,20 @@
       this.lefty = false;
       this.range = [0, GS.theory.NUM_FRETS];
       this.noteEls = new Map(); // "s:f" -> <g>
+      this.fit = false; // stretch string spacing to fill the container (full screen)
+      this.gap = STRING_GAP;
+      this.dotR = 13;
       this.svg = el('svg', { class: 'fretboard', role: 'img', 'aria-label': 'Guitar fretboard' });
       container.appendChild(this.svg);
     }
 
     key(s, f) { return s + ':' + f; }
+
+    /** Fill the container's height too: widen string spacing to match its shape. */
+    setFit(fit) {
+      this.fit = fit;
+      this.cols = null; // force a redraw on the next setRange()
+    }
 
     layout() {
       const [lo, hi] = this.range;
@@ -42,13 +51,24 @@
       }
       this.cols = cols;
       this.width = x + 8;
-      this.height = PAD_TOP + STRING_GAP * 5 + PAD_BOTTOM;
+      this.gap = STRING_GAP;
+      if (this.fit) {
+        // Rendered SVG width comes from CSS (100% / min-width), independent of the viewBox height.
+        const sw = this.svg.getBoundingClientRect().width;
+        const ch = this.container.clientHeight;
+        if (sw > 0 && ch > 0) {
+          const want = (this.width * ch / sw - PAD_TOP - PAD_BOTTOM) / 5;
+          this.gap = Math.max(STRING_GAP, Math.min(80, want));
+        }
+      }
+      this.dotR = Math.round(Math.max(13, Math.min(21, this.gap * 0.3)));
+      this.height = PAD_TOP + this.gap * 5 + PAD_BOTTOM;
     }
 
     colFor(f) { return this.cols.find((c) => c.f === f); }
     X(x) { return this.lefty ? this.width - x : x; }
     // Default: high e on top (like tab). Flipped: high e on the bottom (player's view).
-    Y(s) { return PAD_TOP + (this.flip ? s : 5 - s) * STRING_GAP; }
+    Y(s) { return PAD_TOP + (this.flip ? s : 5 - s) * this.gap; }
 
     /** Draw board, frets, strings and tap targets. */
     drawBase() {
@@ -71,7 +91,7 @@
       el('feMergeNode', { in: 'SourceGraphic' }, merge);
 
       const top = PAD_TOP - 12;
-      const bot = PAD_TOP + 5 * STRING_GAP + 12;
+      const bot = PAD_TOP + 5 * this.gap + 12;
       const boardStart = this.cols.find((c) => c.f > 0);
       const bx0 = Math.min(this.X(boardStart.x0), this.X(this.cols[this.cols.length - 1].x1));
       const bx1 = Math.max(this.X(boardStart.x0), this.X(this.cols[this.cols.length - 1].x1));
@@ -83,8 +103,8 @@
         const midY = (this.Y(0) + this.Y(5)) / 2;
         if (MARKERS.includes(c.f)) el('circle', { cx: this.X(c.cx), cy: midY, r: 6, class: 'inlay' }, svg);
         if (c.f === 12) {
-          el('circle', { cx: this.X(c.cx), cy: PAD_TOP + 1.5 * STRING_GAP, r: 6, class: 'inlay' }, svg);
-          el('circle', { cx: this.X(c.cx), cy: PAD_TOP + 3.5 * STRING_GAP, r: 6, class: 'inlay' }, svg);
+          el('circle', { cx: this.X(c.cx), cy: PAD_TOP + 1.5 * this.gap, r: 6, class: 'inlay' }, svg);
+          el('circle', { cx: this.X(c.cx), cy: PAD_TOP + 3.5 * this.gap, r: 6, class: 'inlay' }, svg);
         }
       }
 
@@ -119,8 +139,8 @@
       for (const c of this.cols) {
         for (let s = 0; s < 6; s++) {
           const r = el('rect', {
-            x: Math.min(this.X(c.x0), this.X(c.x1)), y: this.Y(s) - STRING_GAP / 2,
-            width: c.x1 - c.x0, height: STRING_GAP, fill: 'transparent',
+            x: Math.min(this.X(c.x0), this.X(c.x1)), y: this.Y(s) - this.gap / 2,
+            width: c.x1 - c.x0, height: this.gap, fill: 'transparent',
           }, hit);
           r.addEventListener('pointerdown', (e) => {
             e.preventDefault();
@@ -152,8 +172,8 @@
         const c = this.colFor(n.f);
         if (!c) continue;
         const g = el('g', { class: 'note ' + (n.cls || ''), transform: `translate(${this.X(c.cx)},${this.Y(n.s)})` }, layer);
-        el('circle', { r: 17, class: 'halo' }, g);
-        el('circle', { r: 13, class: 'dot' }, g);
+        el('circle', { r: this.dotR + 4, class: 'halo' }, g);
+        el('circle', { r: this.dotR, class: 'dot' }, g);
         const t = el('text', { class: 'lbl', dy: '0.35em' }, g);
         t.textContent = n.label || '';
         if ((n.label || '').length > 2) t.classList.add('small');
@@ -176,7 +196,7 @@
       const c = this.colFor(f);
       if (!c) return;
       const g = el('g', { class: 'flash ' + cls, transform: `translate(${this.X(c.cx)},${this.Y(s)})` }, this.notesLayer);
-      el('circle', { r: 16 }, g);
+      el('circle', { r: this.dotR + 3 }, g);
       if (label) {
         const t = el('text', { dy: '0.35em', class: 'lbl' }, g);
         t.textContent = label;

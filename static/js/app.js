@@ -169,9 +169,23 @@
       fsNative = false;
       if (screen.orientation && screen.orientation.unlock) { try { screen.orientation.unlock(); } catch (e) { /* unsupported */ } }
     }
-    // Keep the selected box in view after the layout changes size.
-    setTimeout(() => { const p = activePosition(); if (p) board.scrollToFret(p.minFret); }, 150);
+    refitBoard();
   }
+
+  // Redraw the board to the new size; again on resize while full screen.
+  let refitPending = false;
+  function refitBoard() {
+    if (refitPending) return;
+    refitPending = true;
+    requestAnimationFrame(() => {
+      refitPending = false;
+      board.setFit(document.body.classList.contains('fs'));
+      renderBoard();
+      const p = activePosition();
+      if (p) board.scrollToFret(p.minFret);
+    });
+  }
+  window.addEventListener('resize', () => { if (document.body.classList.contains('fs') || board.fit) refitBoard(); });
 
   function segmented(sel, key, parse) {
     $$(sel + ' button').forEach((b) => {
