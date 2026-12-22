@@ -115,10 +115,23 @@
     $('#quizSkip').addEventListener('click', () => nextQuestion());
 
     $('#play').addEventListener('click', togglePlay);
+    $('#fsBtn').addEventListener('click', () => setFullscreen(true));
+    $('#fsExit').addEventListener('click', () => setFullscreen(false));
+    const onFsChange = () => {
+      // Browser left full screen (Esc, back gesture): drop our layout too.
+      if (!(document.fullscreenElement || document.webkitFullscreenElement) && fsNative) setFullscreen(false);
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange);
     document.addEventListener('keydown', (e) => {
-      if (e.code === 'Space' && !['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+      if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      if (e.code === 'Space') {
         e.preventDefault();
         togglePlay();
+      } else if (e.key === 'f' || e.key === 'F') {
+        if (!e.ctrlKey && !e.metaKey && !e.altKey) setFullscreen(!document.body.classList.contains('fs'));
+      } else if (e.key === 'Escape' && document.body.classList.contains('fs')) {
+        setFullscreen(false);
       }
     });
 
@@ -127,6 +140,37 @@
     audio.style = state.style;
     $('#style').value = state.style;
     setTempo(state.tempo);
+  }
+
+  /* Full-screen fretboard. Uses the Fullscreen API where it exists; on iPhone
+     (no API for non-video elements) the CSS layout alone fills the viewport. */
+  let fsNative = false;
+  function setFullscreen(on) {
+    const body = document.body;
+    if (on === body.classList.contains('fs')) return;
+    body.classList.toggle('fs', on);
+    const root = document.documentElement;
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (on) {
+      const req = root.requestFullscreen || root.webkitRequestFullscreen;
+      if (req && !fsEl) {
+        Promise.resolve(req.call(root, { navigationUI: 'hide' }))
+          .then(() => {
+            fsNative = true;
+            if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
+          })
+          .catch(() => {});
+      }
+    } else {
+      if (fsNative && fsEl) {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) Promise.resolve(exit.call(document)).catch(() => {});
+      }
+      fsNative = false;
+      if (screen.orientation && screen.orientation.unlock) { try { screen.orientation.unlock(); } catch (e) { /* unsupported */ } }
+    }
+    // Keep the selected box in view after the layout changes size.
+    setTimeout(() => { const p = activePosition(); if (p) board.scrollToFret(p.minFret); }, 150);
   }
 
   function segmented(sel, key, parse) {

@@ -1,5 +1,5 @@
 /* Network-first service worker: always fresh when online, still works offline. */
-const CACHE = 'fretlab-v2';
+const CACHE = 'fretlab-v3';
 const ASSETS = ['./', 'index.html', 'css/style.css', 'js/theory.js', 'js/audio.js', 'js/fretboard.js', 'js/app.js', 'icon.svg', 'manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
